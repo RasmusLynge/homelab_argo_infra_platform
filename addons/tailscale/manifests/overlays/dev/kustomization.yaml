@@ -8,5 +8,6 @@ patches:
       - op: replace
         path: /spec/subnetRouter/advertiseRoutes
         value:
-          - "192.168.0.240/29"
-          - "192.168.0.36/32"
+          - "192.168.0.240/29"    # Homelab subnet
+          - "192.168.0.36/32"     # Kube controlplane node
+          - "192.168.0.250/32"    # Kubernetes API (Talos VIP)
