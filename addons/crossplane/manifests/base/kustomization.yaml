@@ -4,6 +4,7 @@ resources:
   - entra-groups-namespace.yaml
   - azuread-groups.yaml
   - azuread-provider.yaml
+  - azuread-credentials.yaml
   - entra-application.yaml
   - functions.yaml
 # applied after the chart in the same Application is Healthy
