@@ -4,7 +4,8 @@ metadata:
   name: default
 spec:
   interfaces:
-    - ^wlan+ # find with talosctl get links --nodes <nodename> #look for real mac address in open state and no kind
+    - ^enp+
+  # find with talosctl get links --nodes <nodename> #look for real mac address in open state and no kind
   # Another approach is to use a list of regexes (in Golang format) with all the common naming schemes
   #    - ^eth+
   #    - ^enp+

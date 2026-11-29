@@ -6,3 +6,16 @@ resources:
 # applied after the chart in the same Application is Healthy
 commonAnnotations:
   argocd.argoproj.io/sync-wave: "1"
+# OAuth Secret applied before the chart
+transformers:
+  - |-
+    apiVersion: builtin
+    kind: PatchTransformer
+    metadata:
+      name: before-chart
+    target:
+      kind: ExternalSecret
+    patch: |-
+      - op: replace
+        path: /metadata/annotations/argocd.argoproj.io~1sync-wave
+        value: "-1"
