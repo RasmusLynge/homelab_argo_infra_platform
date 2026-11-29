@@ -1,0 +1,25 @@
+# Addition if the gitops repo is private.
+
+# apiVersion: external-secrets.io/v1
+# kind: ExternalSecret
+# metadata:
+#   name: platform-repo
+# spec:
+#   secretStoreRef:
+#     kind: ClusterSecretStore
+#     name: azure-store
+#   target:
+#     name: platform-repo          # the Secret the bootstrap created
+#     creationPolicy: Merge        # update it rather than create a second one
+#     template:
+#       metadata:
+#         labels:
+#           argocd.argoproj.io/secret-type: repository
+#       data:
+#         type: git
+#         url: git@github.com:RasmusLynge/homelab_argo_infra_platform.git
+#         sshPrivateKey: "{{ .sshKey }}"
+#   data:
+#     - secretKey: sshKey
+#       remoteRef:
+#         key: argocd-repo-ssh-key

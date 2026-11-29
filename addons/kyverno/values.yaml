@@ -1,0 +1,19 @@
+crds:
+  customLabels:
+    app.kubernetes.io/part-of: kyverno
+grafana:
+  enabled: true
+prometheusRule:
+  enabled: true
+admissionController:
+  serviceMonitor:
+    enabled: true
+backgroundController:
+  serviceMonitor:
+    enabled: true
+reportsController:
+  serviceMonitor:
+    enabled: true
+cleanupController:
+  serviceMonitor:
+    enabled: true

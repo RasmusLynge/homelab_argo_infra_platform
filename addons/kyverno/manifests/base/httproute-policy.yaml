@@ -1,0 +1,57 @@
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: httproute-https-and-hostname
+spec:
+  validationActions:
+    - Deny
+  failurePolicy: Fail
+  evaluation:
+    background:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups:   ["gateway.networking.k8s.io"]
+        apiVersions: ["v1", "v1beta1"]
+        operations:  ["CREATE", "UPDATE"]
+        resources:   ["httproutes"]
+  variables:
+    # Allowed hostname suffix; set per environment in manifests/overlays/<env>
+    - name: domain
+      expression: "'.yourdomain.com'"
+    - name: hostnames
+      expression: "object.spec.?hostnames.orValue([])"
+    - name: parents
+      expression: "object.spec.?parentRefs.orValue([])"
+    - name: rules
+      expression: "object.spec.?rules.orValue([])"
+  validations:
+    - expression: "variables.hostnames.size() > 0"
+      message: >-
+        spec.hostnames must be set. An HTTPRoute with no hostname matches
+        every host on the Gateway.
+
+    - expression: "variables.hostnames.all(h, h.endsWith(variables.domain))"
+      messageExpression: >-
+        'Every entry in spec.hostnames must be under ' + variables.domain +
+        ' (for example app' + variables.domain + ').'
+
+    - expression: |
+        variables.parents.all(p,
+          (!has(p.port) || p.port != 80) &&
+          (!has(p.sectionName) || !(p.sectionName in ['http', 'web', 'http-80']))
+        )
+      message: >-
+        HTTPRoutes may not attach to a plaintext listener. Drop port 80 and
+        the http/web sectionName from spec.parentRefs and use the TLS listener.
+
+    - expression: |
+        variables.rules.all(r,
+          r.?filters.orValue([]).all(f,
+            !has(f.requestRedirect) ||
+            !has(f.requestRedirect.scheme) ||
+            f.requestRedirect.scheme == 'https'
+          )
+        )
+      message: >-
+        requestRedirect.scheme must be https.
