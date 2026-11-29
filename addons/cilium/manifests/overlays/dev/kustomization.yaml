@@ -8,7 +8,7 @@ patches:
       - op: replace
         path: /spec/interfaces
         value:
-          - ^eth[0-9]+
+          - ^en.+
   #          - ^ens[0-9]+
   #          - ^vmbr[0-9]+
   - target: { kind: CiliumLoadBalancerIPPool, name: default-pool }
