@@ -69,5 +69,22 @@ spec:
         {{- end }}
     {{- end }}
     {{- include "retry" . | nindent 4 }}
+{{- if and (not $createNs) $a.gateways }}
+---
+# managedNamespaceMetadata only works on namespaces Argo CD creates, so label
+# an existing namespace (e.g. kube-system) here. Server-side apply owns only
+# these labels; Prune/Delete=false so Argo CD never deletes the namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: {{ $a.namespace }}
+  annotations:
+    argocd.argoproj.io/sync-wave: {{ $a.wave | default 0 | quote }}
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false,ServerSideApply=true
+  labels:
+    {{- range $a.gateways }}
+    gateway-access/{{ . }}: "true"   # may attach routes to the {{ . }} Gateway
+    {{- end }}
+{{- end }}
 {{- end }}
 {{- end }}

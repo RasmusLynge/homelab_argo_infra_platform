@@ -86,6 +86,8 @@ Installed first, by their own add-ons:
 ### Exposing an add-on through the Gateway
 The `home` Gateway only accepts HTTPRoutes from namespaces labelled `gateway-access/home: "true"`.
 Add `gateways: [home]` to the add-on's catalogue entry to give its namespace that label.
+For namespaces the cluster owns (`createNamespace: false`, e.g. `kube-system` for Cilium's Hubble UI),
+the root app labels the existing namespace instead and never prunes or deletes it.
 Each Gateway has its own label (`gateway-access/<gateway name>`), so access is granted per Gateway.
 Kyverno's HTTPRoute policy additionally limits the hostnames routes may use.
 

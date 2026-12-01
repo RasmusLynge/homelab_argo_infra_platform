@@ -18,7 +18,8 @@ cluster:
 #   createNamespace: default true; false for namespaces the cluster owns (kube-system)
 #   podSecurity:     pod security level of the created namespace (baseline | privileged)
 #   gateways:        Gateways its namespace may attach routes to, e.g. [home]
-#                    (adds the label gateway-access/<name>: "true")
+#                    (adds the label gateway-access/<name>: "true"; for createNamespace: false
+#                    the root app labels the existing namespace instead)
 #   chart:           Helm chart: repo, name, version, releaseName (default: the add-on name)
 #   git:             or a folder in another git repo: repo, path, version
 #   manifests:       true if addons/<name>/manifests/ has extra resources
@@ -47,11 +48,12 @@ addons:
       name: prometheus-operator-crds
       version: 31.0.1
 
-  # the network
+  # the network; HTTPRoute for Hubble UI on the gateway
   cilium:
     wave: -5
     namespace: kube-system
     createNamespace: false
+    gateways: [home]
     chart:
       repo: https://helm.cilium.io/
       name: cilium
