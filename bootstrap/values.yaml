@@ -52,6 +52,7 @@ addons:
     wave: -5
     namespace: kube-system
     createNamespace: false
+    gateways: [home]
     chart:
       repo: https://helm.cilium.io/
       name: cilium
