@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - l2-policy.yaml
   - lb-ippool.yaml
+  - http-route-hubble.yaml
 # applied after the chart in the same Application is Healthy
 commonAnnotations:
   argocd.argoproj.io/sync-wave: "1"

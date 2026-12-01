@@ -9,8 +9,6 @@ patches:
         path: /spec/interfaces
         value:
           - ^en.+
-  #          - ^ens[0-9]+
-  #          - ^vmbr[0-9]+
   - target: { kind: CiliumLoadBalancerIPPool, name: default-pool }
     patch: |-
       - op: replace
@@ -19,3 +17,8 @@ patches:
       - op: replace
         path: /spec/blocks/0/stop
         value: 192.168.0.247
+  - target: { kind: HTTPRoute, name: hubble }
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: hubble.home.lynge.party
