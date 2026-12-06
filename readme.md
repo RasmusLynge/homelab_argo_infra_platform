@@ -3,12 +3,12 @@
 ## Structure
 
 ```
-bootstrap/                       # Helm chart: root app, AppProject, one Application per add-on
+bootstrap/                       # Helm chart: root app, AppProjects, one Application per add-on
 ├── Chart.yaml
 ├── values.yaml                  # the add-on catalogue
 └── templates/
     ├── root-app.yaml
-    ├── app-project.yaml
+    ├── app-projects.yaml
     └── addons.yaml
 
 addons/
@@ -37,7 +37,19 @@ There is one branch, `main`. Environments and clusters are folders and values fi
    ```
 
 The root app renders `bootstrap/` with the cluster's values file, so from then on it manages itself,
-the AppProject and every add-on.
+the AppProjects and every add-on.
+
+## AppProjects
+Every Application belongs to the AppProject of its tier (`bootstrap/templates/app-projects.yaml`):
+
+| Project | Used by | May deploy from | May deploy to | Cluster-scoped resources |
+|---|---|---|---|---|
+| `bootstrap` | the root app | this repo | `argocd`: Applications and AppProjects only | none |
+| `platform` | every add-on | this repo + the catalogue's chart and git repos | the enabled add-ons' namespaces + `extraNamespaces` | all |
+| `default` | nothing | nothing | nothing | none |
+
+The platform project is generated from the catalogue, so a new add-on's repo and namespace are allowed
+automatically. If an add-on's manifests deploy to another namespace, list it in `extraNamespaces`.
 
 ## Add-ons
 
@@ -107,7 +119,9 @@ Work on a short-lived branch and open a PR to `main`. A change in `addons/<name>
 reaches every cluster at once, so try risky changes in a cluster file or `values-<env>.yaml` first.
 
 # tbd:
+- clean up crossplane
+- renovate bot
+- CI 
+- Kyverno baseline netpols on add-ons
+- alertmanager with notifications
 - Apps
-- AppProjects per tier (bootstrap / platform / apps), lock down `default`
-- CI: render every cluster, kubeconform, Kyverno policies, diff on PRs
-- Renovate

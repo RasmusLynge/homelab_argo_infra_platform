@@ -3,9 +3,6 @@ repo:
   url: git@github.com:RasmusLynge/homelab_argo_infra_platform.git
   revision: main
 
-# AppProject used by the add-on Applications.
-project: infra
-
 # Set by clusters/<name>/values.yaml.
 cluster:
   name: ""
@@ -22,6 +19,7 @@ cluster:
 #   chart:           Helm chart: repo, name, version, releaseName (default: the add-on name)
 #   git:             or a folder in another git repo: repo, path, version
 #   manifests:       true if addons/<name>/manifests/ has extra resources
+#   extraNamespaces: other namespaces its manifests deploy to (added to the platform AppProject)
 #
 # Values: addons/<name>/values.yaml, then values-<environment>.yaml, then
 # clusters/<cluster>/addons/<name>.yaml. Later files win; missing files are skipped.
@@ -53,6 +51,7 @@ addons:
     namespace: kube-system
     createNamespace: false
     gateways: [home]
+    extraNamespaces: [cilium-secrets]
     chart:
       repo: https://helm.cilium.io/
       name: cilium
@@ -96,6 +95,7 @@ addons:
   crossplane:
     wave: -2
     namespace: crossplane-system
+    extraNamespaces: [entra-groups]   # Entra ID Group resources
     podSecurity: baseline
     chart:
       repo: https://charts.crossplane.io/stable

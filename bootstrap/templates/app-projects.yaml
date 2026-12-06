@@ -1,0 +1,77 @@
+{{- /*
+One AppProject per tier. Applied before everything else in the root app (wave -20).
+
+  bootstrap  the root app: may only create Applications and AppProjects in argocd
+  platform   the enabled add-ons: may install anything cluster-wide, but only into their namespaces
+  default    locked down, so nothing can deploy through it by mistake
+*/}}
+{{- $v := .Values }}
+{{- $platformRepos := list $v.repo.url }}
+{{- $platformNamespaces := list }}
+{{- range $name, $a := $v.addons }}
+{{- if $a.enabled }}
+{{- with $a.chart }}{{ $platformRepos = append $platformRepos .repo }}{{ end }}
+{{- with $a.git }}{{ $platformRepos = append $platformRepos .repo }}{{ end }}
+{{- $platformNamespaces = append $platformNamespaces $a.namespace }}
+{{- range $a.extraNamespaces }}{{ $platformNamespaces = append $platformNamespaces . }}{{ end }}
+{{- end }}
+{{- end }}
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: bootstrap
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-20"
+spec:
+  description: The root app. Creates the AppProjects and the Applications of every tier.
+  sourceRepos:
+    - {{ $v.repo.url }}
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - group: argoproj.io
+      kind: Application
+    - group: argoproj.io
+      kind: AppProject
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-20"
+spec:
+  description: Cluster add-ons from bootstrap/values.yaml
+  sourceRepos:   # this repo + every repo in the add-on catalogue
+    {{- range uniq $platformRepos | sortAlpha }}
+    - {{ . }}
+    {{- end }}
+  destinations:  # every add-on's namespace + their extraNamespaces
+    {{- range uniq $platformNamespaces | sortAlpha }}
+    - server: https://kubernetes.default.svc
+      namespace: {{ . }}
+    {{- end }}
+  clusterResourceWhitelist:   # add-ons install CRDs, webhooks, ClusterRoles, ...
+    - group: '*'
+      kind: '*'
+---
+# Argo CD recreates "default" if it is deleted, so it is managed here with no permissions.
+# Wave 1: after the root app (wave 0) has moved itself to the bootstrap project.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: default
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  sourceRepos: []
+  sourceNamespaces: []
+  destinations: []
+  namespaceResourceBlacklist:
+    - group: '*'
+      kind: '*'

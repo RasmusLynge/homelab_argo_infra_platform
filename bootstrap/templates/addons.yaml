@@ -16,7 +16,7 @@ metadata:
     addon: {{ $name }}
     cluster: {{ $cluster }}
 spec:
-  project: {{ $v.project }}
+  project: platform
   sources:
     {{- with $a.chart }}
     - repoURL: {{ .repo }}
